@@ -723,6 +723,8 @@ def test_globify_literal_percent_in_datetime(fmt, keyvals, expected):
         ("{x:.2f}", 1.25, "*"),
         ("{x:5.2f}", 123.45, "?????*"),
         ("{x:.3e}", 1.5, "*"),
+        ("{x:.2F}", 1.25, "*"),
+        ("{x:8.2G}", 1.25, "????????*"),
     ],
 )
 def test_globify_fixed_point_matches_composed_string(fmt, value, expected):
@@ -730,3 +732,19 @@ def test_globify_fixed_point_matches_composed_string(fmt, value, expected):
     pattern = globify(fmt)
     assert pattern == expected
     assert fnmatch.fnmatch(compose(fmt, {"x": value}), pattern)
+
+
+@pytest.mark.parametrize(
+    ("fmt", "string", "expected"),
+    [
+        ("{x:.2F}", "1.25", 1.25),
+        ("{x:8.2F}", "    1.25", 1.25),
+        ("{x:F}", "1.500000", 1.5),
+        ("{x:G}", "1.5", 1.5),
+        ("{x:G}", "1E+20", 1e20),
+        ("{x:.2E}", "1.25E+00", 1.25),
+    ],
+)
+def test_parse_uppercase_fixed_point(fmt, string, expected):
+    """Check that uppercase float types parse to floats like their lowercase forms."""
+    assert parse(fmt, string) == {"x": expected}
