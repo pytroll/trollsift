@@ -150,6 +150,10 @@ spec_regexes = {
     # subsequent pattern is only matched if the string has the required
     # (minimum) width.
     "f_with_precision": r"(?=.{{{width}}})([-+]?([\d ]+(\.\d{{{decimals}}})+|\.\d{{{decimals}}})([eE][-+]?\d+)?)",
+    # General format specifier with a width (e.g. {foo:8.3g}). The precision is a
+    # number of significant digits, and trailing zeros and even the decimal point
+    # are dropped, so only the (minimum) width can be checked.
+    "g_with_width": r"(?=.{{{width}}})([-+]?([\d ]+(\.\d*)?|\.\d+)([eE][-+]?\d+)?)",
     "i": r"[-+]?(0[xX][\dA-Fa-f]+|0[0-7]*|\d+)",
     "o": r"[-+]?[0-7]",
     "s": r"\S",
@@ -174,13 +178,19 @@ fmt_spec_regex = re.compile(
 )
 
 
-def _get_fixed_point_regex(width: str | None, precision: str | None) -> str:
+def _get_fixed_point_regex(ftype: str, width: str | None, precision: str | None) -> str:
     """Get regular expression for fixed point numbers.
 
     Args:
+        ftype: Format type (ex. "f" or "g").
         width: Total width of the string representation.
-        precision: Number of decimals.
+        precision: Number of decimals, or of significant digits for the general
+            formats ("g" and "G").
     """
+    if ftype in ("g", "G"):
+        if width:
+            return spec_regexes["g_with_width"].format(width=width)
+        return spec_regexes["f"]
     if width or precision:
         if precision is None:
             precision = "0,"
@@ -335,7 +345,7 @@ def format_spec_to_regex(field_name: str, format_spec: str) -> str:
 
     char_type = spec_regexes[ftype]
     if ftype in fixed_point_types:
-        char_type = _get_fixed_point_regex(width=width, precision=precision)
+        char_type = _get_fixed_point_regex(ftype, width=width, precision=precision)
     if ftype in ("s", "") and align and align.endswith("="):
         raise ValueError("Invalid format specification: '{}'".format(format_spec))
     final_regex = char_type

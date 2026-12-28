@@ -505,6 +505,15 @@ class TestParserFixedPoint:
             ("{foo:16f}", "             .12", 0.12),
             # Exponential format
             ("{foo:7.2e}", "-1.23e4", -1.23e4),
+            # General format, where the precision is significant digits
+            ("{foo:.2g}", "1.2", 1.2),
+            ("{foo:.2g}", "1", 1.0),
+            ("{foo:.2g}", "1.2e+03", 1200.0),
+            ("{foo:.2g}", "1e-05", 1e-05),
+            ("{foo:#.3g}", "1.00", 1.0),
+            ("{foo:8.2g}", "     1.2", 1.2),
+            ("{foo:5g}", "    1", 1.0),
+            ("{foo:08.2g}", "-00001.2", -1.2),
         ],
     )
     def test_match(self, allow_partial_compose, fmt, string, expected):
@@ -531,6 +540,7 @@ class TestParserFixedPoint:
             ("{foo:5.2f}", "1.23"),
             ("{foo:5.2f}", ".23"),
             ("{foo:10.2e}", "1.23e4"),
+            ("{foo:5.2g}", "1.2"),
             # Invalid
             ("{foo:5.2f}", "12_34"),
             ("{foo:5.2f}", "aBcD"),
