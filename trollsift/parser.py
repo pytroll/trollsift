@@ -611,6 +611,10 @@ class GlobifyFormatter(string.Formatter):
             return "*"
         if "%" in format_spec:
             return _apply_between_percent_escapes(format_spec, _glob_datetime_directives)
+        spec_match = fmt_spec_regex.match(format_spec)
+        if spec_match and spec_match["type"] in fixed_point_types:
+            # the width is only a minimum and the precision is not a width
+            return "?" * int(spec_match["width"] or 0) + "*"
         if not re.search("[0-9]+", format_spec):
             # non-integer type
             return "*"
