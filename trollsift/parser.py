@@ -162,10 +162,12 @@ spec_regexes = {
 spec_regexes["e"] = spec_regexes["f"]
 spec_regexes["E"] = spec_regexes["f"]
 spec_regexes["g"] = spec_regexes["f"]
+spec_regexes["F"] = spec_regexes["f"]
+spec_regexes["G"] = spec_regexes["f"]
 spec_regexes["X"] = spec_regexes["x"]
 spec_regexes[""] = spec_regexes["s"]
 allow_multiple = ["b", "c", "d", "o", "s", "", "x", "X"]
-fixed_point_types = ["f", "e", "E", "g"]
+fixed_point_types = ["f", "F", "e", "E", "g", "G"]
 # integer types and the base they are written in
 int_bases = {"d": 10, "x": 16, "X": 16, "o": 8, "b": 2}
 # alignments that put the padding before the value
