@@ -1,5 +1,6 @@
 """Basic unit tests for the parser module."""
 
+import fnmatch
 import unittest
 import datetime as dt
 import pytest
@@ -704,3 +705,18 @@ def test_parse_literal_percent_in_datetime(fmt, string):
 def test_globify_literal_percent_in_datetime(fmt, keyvals, expected):
     """Check that a "%%" in a datetime spec globs as a literal percent."""
     assert globify(fmt, keyvals) == expected
+
+
+@pytest.mark.parametrize(
+    ("fmt", "value", "expected"),
+    [
+        ("{x:.2f}", 1.25, "*"),
+        ("{x:5.2f}", 123.45, "?????*"),
+        ("{x:.3e}", 1.5, "*"),
+    ],
+)
+def test_globify_fixed_point_matches_composed_string(fmt, value, expected):
+    """Check that the glob of a float field matches what compose writes."""
+    pattern = globify(fmt)
+    assert pattern == expected
+    assert fnmatch.fnmatch(compose(fmt, {"x": value}), pattern)
