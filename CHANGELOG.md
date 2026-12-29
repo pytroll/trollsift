@@ -1,3 +1,19 @@
+## Version 1.1.0 (2026/12/29)
+
+### Pull Requests Merged
+
+#### Bugs fixed
+
+* [PR 116](https://github.com/pytroll/trollsift/pull/116) - Fix parsing of general float formats with a precision
+* [PR 115](https://github.com/pytroll/trollsift/pull/115) - Fix globify patterns of float fields missing composed strings
+
+#### Features added
+
+* [PR 117](https://github.com/pytroll/trollsift/pull/117) - Add support for uppercase F and G float formats
+
+In this release 3 pull requests were closed.
+
+
 ## Version 1.0.2 (2026/10/13)
 
 ### Pull Requests Merged
